@@ -60,6 +60,11 @@ class Settings(BaseSettings):
 
     # Audio Settings
     default_volume_multiplier: float = 1.0
+    # Applied to non-streamed speech responses only; 0 / 0 leaves audio untouched
+    post_gain_db: float = 0.0
+    post_reverb_mix: float = 0.0  # Wet level, 0 disables reverb
+    post_reverb_decay_s: float = 1.5  # Seconds for the reverb tail to fall 60 dB
+    post_reverb_early: float = 0.0  # Share of reverb energy in early reflections, needs post_reverb_mix
     # Text Processing Settings
     target_min_tokens: int = 175  # Target minimum tokens per chunk
     target_max_tokens: int = 250  # Target maximum tokens per chunk

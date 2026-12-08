@@ -7,6 +7,7 @@ Per-PR attribution and contributor credits are published automatically on the co
 ## [Unreleased]
 ### Added
 - Brazilian Portuguese text normalization for numbers, common currencies, times, and units (#392, #598)
+- `POST_GAIN_DB`, `POST_REVERB_MIX`, `POST_REVERB_DECAY_S` and `POST_REVERB_EARLY`: optional gain and reverb (with early reflections) on non-streamed speech responses (`"stream": false`). Off by default, and streamed responses are unchanged
 
 ### Fixed
 - A URL that starts with `HTTPS://` or `Https://` is read as "https", not "http"

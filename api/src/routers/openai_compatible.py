@@ -456,18 +456,31 @@ async def create_speech(
             }
 
             # Generate complete audio using public interface
-            audio_data = await tts_service.generate_audio(
-                text=request.input,
-                voice=voice_name,
-                writer=writer,
-                speed=request.speed,
-                volume_multiplier=request.volume_multiplier,
-                normalization_options=request.normalization_options,
-                lang_code=request.lang_code,
-                allow_voice_tags=request.allow_voice_tags,
-                output_format=request.response_format,
-            )
-            output = audio_data.output
+            if settings.post_gain_db != 0 or settings.post_reverb_mix > 0:
+                output = await tts_service.generate_effected_audio(
+                    text=request.input,
+                    voice=voice_name,
+                    writer=writer,
+                    output_format=request.response_format,
+                    speed=request.speed,
+                    volume_multiplier=request.volume_multiplier,
+                    normalization_options=request.normalization_options,
+                    lang_code=request.lang_code,
+                    allow_voice_tags=request.allow_voice_tags,
+                )
+            else:
+                audio_data = await tts_service.generate_audio(
+                    text=request.input,
+                    voice=voice_name,
+                    writer=writer,
+                    speed=request.speed,
+                    volume_multiplier=request.volume_multiplier,
+                    normalization_options=request.normalization_options,
+                    lang_code=request.lang_code,
+                    allow_voice_tags=request.allow_voice_tags,
+                    output_format=request.response_format,
+                )
+                output = audio_data.output
 
             if request.return_download_link:
                 from ..services.temp_manager import TempFileWriter

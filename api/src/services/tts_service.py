@@ -23,6 +23,7 @@ from ..inference.model_manager import (
 from ..inference.voice_manager import get_manager as get_voice_manager
 from ..structures.schemas import NormalizationOptions, clamp_rate
 from .audio import AudioNormalizer, AudioService
+from .audio_effects import apply_post_effects
 from .streaming_audio_writer import StreamingAudioWriter, set_wav_sizes
 from .text_processing.text_processor import (
     check_pause_budget,
@@ -557,6 +558,59 @@ class TTSService:
         except Exception as e:
             logger.error(f"Error in audio generation: {str(e)}")
             raise
+
+    async def generate_effected_audio(
+        self,
+        text: str,
+        voice: str,
+        writer: StreamingAudioWriter,
+        output_format: str,
+        speed: float = 1.0,
+        volume_multiplier: Optional[float] = 1.0,
+        normalization_options: Optional[NormalizationOptions] = NormalizationOptions(),
+        lang_code: Optional[str] = None,
+        allow_voice_tags: bool = False,
+    ) -> bytes:
+        """Render the whole response as float PCM, apply post effects, then encode once."""
+        parts = []
+        async for chunk in self.generate_audio_stream(
+            text,
+            voice,
+            writer,
+            speed=speed,
+            volume_multiplier=volume_multiplier,
+            normalization_options=normalization_options,
+            lang_code=lang_code,
+            allow_voice_tags=allow_voice_tags,
+            output_format=None,
+        ):
+            if chunk.audio is not None and len(chunk.audio) > 0:
+                audio = chunk.audio
+                if audio.dtype == np.int16:
+                    audio = audio.astype(np.float32) / 32768
+                parts.append(audio.astype(np.float32))
+
+        if not parts:
+            raise ValueError("Input contains no speakable text")
+
+        audio = apply_post_effects(
+            np.concatenate(parts),
+            settings.post_gain_db,
+            settings.post_reverb_mix,
+            settings.post_reverb_decay_s,
+            settings.post_reverb_early,
+        )
+        encoded = await AudioService.convert_audio(
+            AudioChunk(audio=audio, word_timestamps=[]),
+            output_format,
+            writer,
+            speed=speed,
+            is_last_chunk=True,
+            trim_audio=False,
+        )
+        if output_format == "wav":
+            return set_wav_sizes(encoded.output)
+        return encoded.output
 
     async def list_voices(self) -> List[str]:
         """List available voices."""

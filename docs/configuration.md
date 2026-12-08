@@ -133,6 +133,10 @@ Names are the field names from `api/src/core/config.py`, uppercased. Unrecognize
 | Variable | Default | |
 |---|---|---|
 | `DEFAULT_VOLUME_MULTIPLIER` | `1.0` | Global gain applied to generated audio |
+| `POST_GAIN_DB` | `0.0` | Gain in dB applied to non-streamed `/v1/audio/speech` responses (`"stream": false`). `0` is off. Peaks above 0.99 are scaled down rather than clipped |
+| `POST_REVERB_MIX` | `0.0` | Wet level of a reverb on non-streamed speech responses. `0` is off |
+| `POST_REVERB_DECAY_S` | `1.5` | Seconds for the reverb tail to fall 60 dB. Only used when `POST_REVERB_MIX` is above `0` |
+| `POST_REVERB_EARLY` | `0.0` | Share of the reverb's energy placed in early reflections (sparse taps in the first 80 ms), `0` to `1`. Only used when `POST_REVERB_MIX` is above `0` |
 | `GAP_TRIM_MS` | `1` | Base trim from each streaming chunk end |
 | `DYNAMIC_GAP_TRIM_PADDING_MS` | `410` | Padding added back for dynamic gap trim |
 | `DYNAMIC_GAP_TRIM_PADDING_CHAR_MULTIPLIER` | `{".": 1, "!": 0.9, "?": 1, ",": 0.8}` | Per-punctuation scaling of that padding, dict-valued so set it in `.env` rather than a shell |
